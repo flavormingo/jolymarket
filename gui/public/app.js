@@ -139,12 +139,19 @@ async function findTargetMarkets(limit) {
     }
 }
 
+let wsPingInterval = null;
+let wsReconnectCount = 0;
+
 function connectWebSocket() {
-    log("connecting to real-time feed...");
+    if (wsReconnectCount === 0) {
+        log("connecting to real-time feed...");
+    }
     ws = new WebSocket(WS_URL);
 
     ws.onopen = () => {
+        wsReconnectCount = 0;
         log("websocket connected!", "success");
+
         for (const [_, market] of markets) {
             ws.send(JSON.stringify({
                 type: "subscribe",
@@ -152,6 +159,14 @@ function connectWebSocket() {
                 assets_ids: [market.yesTokenId, market.noTokenId],
             }));
         }
+
+        // Keep connection alive with ping every 30s
+        if (wsPingInterval) clearInterval(wsPingInterval);
+        wsPingInterval = setInterval(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: "ping" }));
+            }
+        }, 30000);
     };
 
     ws.onmessage = (e) => {
@@ -166,14 +181,23 @@ function connectWebSocket() {
     };
 
     ws.onclose = () => {
+        if (wsPingInterval) {
+            clearInterval(wsPingInterval);
+            wsPingInterval = null;
+        }
         if (running) {
-            log("websocket disconnected, reconnecting...", "warning");
+            wsReconnectCount++;
+            if (wsReconnectCount <= 3) {
+                log("reconnecting...", "warning");
+            } else if (wsReconnectCount % 10 === 0) {
+                log(`reconnect attempt ${wsReconnectCount}...`, "warning");
+            }
             setTimeout(connectWebSocket, 5000);
         }
     };
 
     ws.onerror = (e) => {
-        log("websocket error", "error");
+        // Don't log every error, onclose will handle reconnect
     };
 }
 
