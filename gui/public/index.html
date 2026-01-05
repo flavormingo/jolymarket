@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jolymarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/favicon/site.webmanifest">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>jolymarket</h1>
+            <p class="tagline">polymarket arbitrage bot</p>
+            <button id="theme-toggle" class="pixel-btn small">🌚</button>
+        </header>
+
+        <main>
+            <section class="status-panel">
+                <div class="status-indicator">
+                    <div id="bot-status" class="status-dot off"></div>
+                    <span id="status-text">offline</span>
+                </div>
+                <button id="power-btn" class="pixel-btn power">start bot</button>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-label">markets</span>
+                    <span id="markets-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">opportunities</span>
+                    <span id="opportunities-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">trades</span>
+                    <span id="trades-count" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">profit</span>
+                    <span id="total-profit" class="stat-value">$0.00</span>
+                </div>
+            </section>
+
+            <section class="config-panel">
+                <h2>wallet</h2>
+                <div class="wallet-inputs">
+                    <div class="config-item full-width">
+                        <label for="private-key">polymarket private key</label>
+                        <input type="password" id="private-key" placeholder="0x...">
+                    </div>
+                    <div class="config-item full-width">
+                        <label for="funder-address">polymarket wallet address</label>
+                        <input type="text" id="funder-address" placeholder="0x...">
+                    </div>
+                </div>
+                <h2>config</h2>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <label for="max-trade">max trade ($)</label>
+                        <input type="number" id="max-trade" value="10" step="0.5" min="0.5">
+                    </div>
+                    <div class="config-item">
+                        <label for="markets-monitor">markets to monitor</label>
+                        <input type="number" id="markets-monitor" value="100" step="10" min="10" max="300">
+                    </div>
+                    <div class="config-item">
+                        <label for="min-profit">min profit ($)</label>
+                        <input type="number" id="min-profit" value="0.01" step="0.001" min="0.001">
+                    </div>
+                </div>
+                <div class="config-buttons">
+                    <button id="save-config" class="pixel-btn">save config</button>
+                    <button id="test-trade" class="pixel-btn">test trade</button>
+                </div>
+            </section>
+
+            <section class="logs-panel">
+                <div class="tabs">
+                    <button class="tab active" data-tab="log">log</button>
+                    <button class="tab" data-tab="opportunities">opportunities</button>
+                    <button class="tab" data-tab="trades">trades</button>
+                </div>
+                <div id="log-log" class="log-content active">
+                    <div class="empty-state">bot not started</div>
+                </div>
+                <div id="opportunities-log" class="log-content">
+                    <div class="empty-state">waiting for opportunities...</div>
+                </div>
+                <div id="trades-log" class="log-content">
+                    <div class="empty-state">no trades yet</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>made with love by <a href="https://zany.digital" target="_blank">zany.digital</a> • keep this tab open
+                for bot to run</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.9.0/ethers.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
